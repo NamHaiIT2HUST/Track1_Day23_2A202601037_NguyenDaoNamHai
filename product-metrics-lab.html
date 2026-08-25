@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 23 · Product Metrics Lab</title>
+  <style>
+    :root { --ink:#17202a; --muted:#637083; --paper:#f7f8fa; --card:#fff; --line:#dfe5ec; --blue:#2157d5; --blue-soft:#eaf0ff; --green:#087f5b; --green-soft:#e6f7f0; --amber:#9a6500; --amber-soft:#fff4d6; --red:#b42318; --red-soft:#ffebe9; --violet:#633bb6; --violet-soft:#f1ebff; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:#dce3ed; color:var(--ink); font:16px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .deck { max-width:1180px; margin:0 auto; }
+    .slide { min-height:680px; padding:54px 68px; margin:24px 0; background:var(--paper); box-shadow:0 12px 35px #20324d22; position:relative; overflow:hidden; page-break-after:always; }
+    .slide::after { content:""; position:absolute; width:220px; height:220px; border-radius:50%; right:-95px; top:-95px; background:var(--blue-soft); z-index:0; }
+    .content { position:relative; z-index:1; }
+    h1 { margin:0 0 18px; max-width:800px; font-size:52px; line-height:1.04; letter-spacing:-.04em; }
+    h2 { margin:0 0 10px; font-size:34px; line-height:1.12; letter-spacing:-.03em; }
+    h3 { margin:0 0 7px; font-size:18px; }
+    p { margin:7px 0 14px; }
+    .eyebrow { color:var(--blue); font-size:13px; font-weight:800; letter-spacing:.13em; text-transform:uppercase; }
+    .sub { color:var(--muted); font-size:20px; max-width:780px; }
+    .meta { display:flex; flex-wrap:wrap; gap:10px; margin-top:30px; }
+    .pill { display:inline-flex; align-items:center; padding:7px 11px; border-radius:999px; background:#edf1f5; color:#425166; font-size:13px; font-weight:700; }
+    .pill.blue { background:var(--blue-soft); color:var(--blue); }
+    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:26px; }
+    .grid.three { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px 20px; }
+    .card.blue { border-top:4px solid var(--blue); }
+    .card.green { border-top:4px solid var(--green); }
+    .card.amber { border-top:4px solid #d59616; }
+    .card.red { border-top:4px solid var(--red); }
+    .card.violet { border-top:4px solid var(--violet); }
+    .label { color:var(--muted); font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+    .big { margin:5px 0; font-size:26px; line-height:1.2; font-weight:850; }
+    .callout { margin:24px 0; padding:20px 24px; border-radius:16px; background:var(--blue-soft); border-left:5px solid var(--blue); font-size:20px; }
+    .callout.green { background:var(--green-soft); border-left-color:var(--green); }
+    .callout.amber { background:var(--amber-soft); border-left-color:#d59616; }
+    .callout.red { background:var(--red-soft); border-left-color:var(--red); }
+    .callout.violet { background:var(--violet-soft); border-left-color:var(--violet); }
+    .small { color:var(--muted); font-size:13px; }
+    .formula { padding:17px 20px; background:#202938; color:#fff; border-radius:13px; font:700 17px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .table-wrap { margin-top:22px; overflow:auto; border:1px solid var(--line); border-radius:14px; background:#fff; }
+    table { width:100%; border-collapse:collapse; min-width:700px; }
+    th, td { padding:12px 14px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+    th { background:#eef2f6; color:#44536a; font-size:12px; letter-spacing:.06em; text-transform:uppercase; }
+    tr:last-child td { border-bottom:0; }
+    .tag { display:inline-block; padding:3px 8px; border-radius:6px; font-size:12px; font-weight:800; }
+    .tag.good { background:var(--green-soft); color:var(--green); }
+    .tag.watch { background:var(--amber-soft); color:var(--amber); }
+    .tag.stop { background:var(--red-soft); color:var(--red); }
+    .steps { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-top:28px; align-items:stretch; }
+    .loopline { margin-top:16px; padding:15px 18px; border:1px solid var(--line); border-radius:14px; background:#fff; color:#26364b; font-weight:750; text-align:center; }
+    .step { position:relative; padding:15px; min-height:150px; border:1px solid var(--line); border-radius:14px; background:#fff; }
+    .step:not(:last-child)::after { content:"→"; position:absolute; right:-17px; top:52px; z-index:2; color:var(--blue); font-size:22px; font-weight:900; }
+    .num { display:flex; width:27px; height:27px; align-items:center; justify-content:center; border-radius:50%; margin-bottom:10px; background:var(--blue); color:#fff; font-weight:850; }
+    ul { margin:8px 0 0 20px; padding:0; }
+    li { margin:5px 0; }
+    .footer { position:absolute; bottom:22px; left:68px; right:68px; display:flex; justify-content:space-between; color:#8793a4; font-size:12px; }
+    .note { padding:12px 15px; border-radius:10px; background:#f0f3f7; color:#536276; font-size:14px; }
+    @media (max-width:800px) { .slide { min-height:0; padding:34px 24px 58px; margin:12px 0; } h1{font-size:38px} h2{font-size:28px} .grid,.grid.three{grid-template-columns:1fr} .steps{grid-template-columns:1fr} .step:not(:last-child)::after{content:"↓"; right:auto; top:auto; bottom:-19px; left:50%} .footer{left:24px;right:24px} }
+    @media print { body{background:#fff}.slide{margin:0;box-shadow:none} }
+  </style>
+</head>
+<body>
+<main class="deck">
+  <section class="slide">
+    <div class="content">
+      <div class="eyebrow">Track 1 · Day 23 · Product Metrics Lab</div>
+      <h1>Từ core action tới tracking</h1>
+      <p class="sub">Candidate Evidence Review Assistant — bộ đo lường để recruiter review nhanh hơn nhưng vẫn có bằng chứng, human accountability và đường appeal.</p>
+      <div class="meta"><span class="pill blue">Pilot</span><span class="pill">Primary user: Recruiter</span><span class="pill">Affected person: Applicant</span><span class="pill">Cadence: demand-driven</span></div>
+      <div class="callout green"><strong>Giả thuyết value:</strong> khi recruiter có bằng chứng job-relevant, missing information và thứ tự review rõ ràng, họ sẽ hoàn thành nhiều lượt review chất lượng hơn trong SLA — mà không biến recommendation thành quyết định tự động.</div>
+      <div class="small">Nguyễn Đào Nam Hải · 2A202601037 · 25/08/2026</div>
+    </div>
+    <div class="footer"><span>Product Metrics Lab</span><span>01</span></div>
+  </section>
+
+  <section class="slide">
+    <div class="content">
+      <div class="eyebrow">00 — Phạm vi · Phase 0 · 10 phút</div>
+      <h2>Chốt phạm vi trước khi chốt metric</h2>
+      <div class="grid three">
+        <div class="card blue"><div class="label">Dự án</div><div class="big">Candidate Evidence Review Assistant</div><p>Giai đoạn: pilot. Bối cảnh: recruiter review application trong role đang tuyển.</p></div>
+        <div class="card green"><div class="label">Primary persona</div><div class="big">Recruiter</div><p>Người chịu trách nhiệm review, xác nhận/override recommendation và ghi nhận next action.</p></div>
+        <div class="card violet"><div class="label">Người bị tác động</div><div class="big">Applicant</div><p>Không nhất thiết là user trực tiếp nhưng bị ảnh hưởng bởi thứ tự được human chú ý.</p></div>
+      </div>
+      <div class="callout"><strong>Core job:</strong> Khi có nhiều application cần xử lý trong thời hạn tuyển dụng, recruiter muốn review nhất quán dựa trên tiêu chí job-relevant và giải thích được next action, để ứng viên phù hợp không bị chậm chú ý.</div>
+      <div class="grid">
+        <div class="card green"><h3>In scope</h3><ul><li>Extract evidence job-relevant để recruiter review.</li><li>Recommend review order, không tự quyết định hiring.</li><li>Flag missing/inconsistent information.</li><li>Audit, override và appeal evidence.</li></ul></div>
+        <div class="card red"><h3>Out of scope</h3><ul><li>Automatic rejection/advancement.</li><li>Personality, emotion, protected-attribute inference.</li><li>Quyết định cuối cùng không có human reviewer.</li><li>Dùng private applicant data ngoài workflow được duyệt.</li></ul></div>
+      </div>
+      <div class="callout amber"><strong>Gate 0 — Pass:</strong> Đã xác định rõ ai nhận value, ai chịu ảnh hưởng, core job nào và ranh giới không đo. Nếu thay persona bằng “mọi user”, dừng lại để thu hẹp scope.</div>
+    </div>
+    <div class="footer"><span>Scope → persona → core job</span><span>02</span></div>
+  </section>
+
+  <section class="slide">
+    <div class="content">
+      <div class="eyebrow">Phase 1 · Core Action Card</div>
+      <h2>Core action gần core value nhất là gì?</h2>
+      <div class="callout"><strong>Core action:</strong> Recruiter hoàn tất review một application dựa trên evidence job-relevant, xác nhận/điều chỉnh recommendation, và ghi nhận next action cùng reason code.</div>
+      <div class="grid three">
+        <div class="card green"><div class="label">Core value event</div><div class="big">application_review_completed</div><p>Review có đủ evidence trace, human decision/next action và lý do. Đây là bằng chứng recruiter đã nhận value.</p></div>
+        <div class="card blue"><div class="label">Không phải core action</div><div class="big">dashboard_opened</div><p>Chỉ là thao tác giao diện; mở dashboard không chứng minh application đã được review.</p></div>
+        <div class="card violet"><div class="label">Không phải core action</div><div class="big">evidence_extracted</div><p>Đây là output của hệ thống; value chỉ xảy ra khi recruiter dùng nó để review và ghi nhận hành động.</p></div>
+      </div>
+      <div class="note" style="margin-top:18px"><strong>Quality threshold của một action hợp lệ:</strong> application nằm trong scope; evidence được mở và xác nhận hoặc override; có next action; có reason code; không có auto-reject.</div>
+      <div class="callout amber"><strong>Gate 1 — Pass:</strong> Nếu xoá AI ranking nhưng recruiter vẫn có thể review theo job criteria và ghi nhận decision, core action vẫn còn. Vì vậy metric đang đo value workflow, không đo mức độ dùng AI.</div>
+    </div>
+    <div class="footer"><span>Core action ≠ UI action ≠ system output</span><span>03</span></div>
+  </section>
+
+  <section class="slide">
+    <div class="content">
+      <div class="eyebrow">Phase 2 · Action Nature Card</div>
+      <h2>Nhịp tự nhiên đến từ pipeline tuyển dụng</h2>
+      <div class="grid">
+        <div class="card blue"><div class="label">Nature</div><div class="big">Demand-driven, theo application và requisition</div><p>Recruiter cần review khi có application đã complete trong role đang tuyển và khi SLA sắp đến hạn. Trong đợt tuyển active, hành vi thường xảy ra theo batch trong ngày làm việc.</p></div>
+        <div class="card amber"><div class="label">Nurture</div><div class="big">Notification, digest, onboarding</div><p>Reminder, email, gamification hay ranking có thể kéo hành vi sớm hơn; chúng không được dùng để “chứng minh” natural cadence.</p></div>
+      </div>
+      <div class="callout green"><strong>Natural cadence:</strong> mỗi ngày làm việc có nhu cầu phát sinh trong một requisition active; nhịp phân tích phù hợp là <strong>7 ngày</strong> (work-week window), không gán daily retention chỉ vì dashboard dễ xem.</div>
+      <div class="table-wrap"><table><thead><tr><th>Điều kiện</th><th>Nhịp kỳ vọng</th><th>Cách xử lý metric</th></tr></thead><tbody>
+        <tr><td>Role active, có queue mới</td><td>Trong cùng business day</td><td>Đo SLA và time-to-first-review</td></tr>
+        <tr><td>Role active, queue thấp</td><td>Có thể không có action mỗi ngày</td><td>Không coi ngày không review là churn</td></tr>
+        <tr><td>Hiring window dài</td><td>Lặp lại theo 7-day window</td><td>Dùng weekly retention theo active requisition</td></tr>
+      </tbody></table></div>
+      <div class="callout amber"><strong>Gate 2 — Pass:</strong> Nếu tắt notification, application mới và SLA vẫn tạo nhu cầu review. Vậy 7 ngày là cadence của nature; notification chỉ là nurture.</div>
+    </div>
+    <div class="footer"><span>Nature first, nurture second</span><span>04</span></div>
+  </section>
+
+  <section class="slide">
+    <div class="content">
+      <div class="eyebrow">Phase 3 · Metric Stack</div>
+      <h2>Một bộ metric để tối ưu core action</h2>
+      <div class="formula">North Star = số application review hợp lệ / active recruiter–requisition–week</div>
+      <div class="table-wrap"><table><thead><tr><th>Tầng đo</th><th>Metric & định nghĩa</th><th>Target pilot</th><th>Vai trò</th></tr></thead><tbody>
+        <tr><td><span class="tag good">North Star</span></td><td><strong>Qualified reviews per recruiter-role-week</strong><br>Review đạt quality threshold, không auto-reject.</td><td>≥ 20 / active recruiter-role-week<br><span class="small">baseline 2 tuần đầu</span></td><td>Đo value lặp lại ở workflow.</td></tr>
+        <tr><td><span class="tag good">Activation</span></td><td><strong>First qualified review within 7 days</strong><br>Recruiter mới hoàn tất ≥1 review hợp lệ sau setup.</td><td>≥ 70% recruiter đủ điều kiện</td><td>Đo lần đầu nhận value.</td></tr>
+        <tr><td><span class="tag good">Engagement</span></td><td><strong>Weekly qualified-review frequency</strong><br>Số review hợp lệ trung vị trên recruiter-role active.</td><td>≥ 3 / week; p75 không vượt 2× median</td><td>Đo depth mà không khuyến khích click rác.</td></tr>
+        <tr><td><span class="tag watch">Leading</span></td><td>Evidence inspected rate; missing-info flag rate; override-with-reason rate; queue-to-first-review SLA.</td><td>≥ 90% / ≥ 20% / 100% / ≤ 2 business days</td><td>Cho biết loop đang khỏe trước khi outcome trễ.</td></tr>
+        <tr><td><span class="tag stop">Counter</span></td><td>Auto-rejection count; human-review coverage; subgroup qualified-applicant recall gap; appeal rate; evidence trace completeness.</td><td>0 / 100% / ≤ 5pp / monitor / 100%</td><td>Chặn việc tăng tốc bằng cách làm xấu trải nghiệm hoặc fairness.</td></tr>
+      </tbody></table></div>
+      <div class="callout red"><strong>Gate 3 — Pass:</strong> NSM chỉ tăng khi review vừa hoàn tất vừa đủ evidence + human record. Tăng volume bằng auto-reject hoặc review thiếu trace không được tính là thành công.</div>
+    </div>
+    <div class="footer"><span>Value metric + leading indicators + guardrails</span><span>05</span></div>
+  </section>
+
+  <section class="slide">
+    <div class="content">
+      <div class="eyebrow">Phase 4 · Retention Card</div>
+      <h2>Retention khớp với nhịp tuyển dụng</h2>
+      <div class="callout violet"><strong>Weekly retained recruiter-role:</strong> một recruiter được tính retained nếu quay lại và hoàn tất ít nhất <strong>3 qualified reviews</strong> trong mỗi cửa sổ 7 ngày tiếp theo, khi requisition vẫn active và có queue eligible.</div>
+      <div class="table-wrap"><table><thead><tr><th>6 thành phần</th><th>Định nghĩa đã chốt</th></tr></thead><tbody>
+        <tr><td><strong>Unit</strong></td><td>Recruiter × requisition active</td></tr>
+        <tr><td><strong>Cohort entry</strong></td><td>Recruiter hoàn tất onboarding và có quyền truy cập một requisition có application eligible</td></tr>
+        <tr><td><strong>Return event</strong></td><td><code>application_review_completed</code> đạt quality threshold</td></tr>
+        <tr><td><strong>Window</strong></td><td>7 ngày lịch liên tiếp, báo cáo theo business-week; bỏ qua window không có queue eligible</td></tr>
+        <tr><td><strong>Threshold</strong></td><td>≥ 3 qualified reviews / window</td></tr>
+        <tr><td><strong>Segment</strong></td><td>Role family, market (VN/EU), recruiter tenure, queue volume band, AI recommendation available/unavailable</td></tr>
+      </tbody></table></div>
+      <p class="small">Báo cáo thêm cohort retention W1/W2/W4 và tách “no eligible queue” khỏi “không quay lại”. Không dùng login, dashboard open hoặc notification click làm return event.</p>
+      <div class="callout amber"><strong>Gate 4 — Pass:</strong> Một tuần không có application eligible không làm recruiter bị tính churn. Đây là cách tránh biến thiếu demand thành lỗi retention.</div>
+    </div>
+    <div class="footer"><span>Retention = unit · entry · return · window · threshold · segment</span><span>06</span></div>
+  </section>
+
+  <section class="slide">
+    <div class="content">
+      <div class="eyebrow">Phase 5 · Product Loop</div>
+      <h2>Loop là một giả thuyết có thể kiểm chứng</h2>
+      <div class="card blue"><h3>Chu kỳ 1 · User value loop</h3><p><strong>Application eligible → evidence + missing info → recruiter review có reason code → queue tiến triển + applicant có human record.</strong></p><p class="small">Metric hypothesis: evidence inspected rate tăng và time-to-first-review giảm thì qualified reviews/week tăng, trong khi recall gap và appeal rate không vượt guardrail.</p></div>
+      <div class="loopline">application_eligible <strong>→</strong> evidence_inspected <strong>→</strong> review_completed <strong>→</strong> queue tiến triển / human record</div>
+      <div class="card violet" style="margin-top:16px"><h3>Chu kỳ 2 · Product improvement loop</h3><p><strong>Override / missing-info / appeal → review pattern theo role/market → sửa criteria hoặc workflow → kiểm tra lại qualified review và counter-metrics.</strong></p><p class="small">Metric hypothesis: nếu pattern feedback được xử lý thành thay đổi có version, trace completeness và recruiter confidence tăng mà không làm recall gap hoặc appeal rate xấu đi.</p></div>
+      <div class="note"><strong>Loop boundary:</strong> feedback chỉ được dùng để cải thiện criteria/workflow sau review; không tự động biến recruiter decision thành nhãn để thay thế human review.</div>
+      <div class="callout amber"><strong>Gate 5 — Pass:</strong> Mỗi mũi tên đều có event/metric và có counter-metric kiểm tra side effect. Nếu chỉ có “AI → nhanh hơn” thì hypothesis chưa đủ.</div>
+    </div>
+    <div class="footer"><span>2 cycles: user value + product improvement</span><span>07</span></div>
+  </section>
+
+  <section class="slide">
+    <div class="content">
+      <div class="eyebrow">Phase 6 · Tracking Spec</div>
+      <h2>Tracking tối thiểu để đo được, không thu thập quá mức</h2>
+      <div class="table-wrap"><table><thead><tr><th>Event</th><th>When</th><th>Required properties</th><th>Metric dùng</th></tr></thead><tbody>
+        <tr><td><code>requisition_activated</code></td><td>Role được mở để review</td><td>requisition_id, role_family, market, activated_at</td><td>Eligible unit, segment</td></tr>
+        <tr><td><code>application_eligible</code></td><td>Application pass completeness + scope check</td><td>application_id, requisition_id, eligible_at, queue_band, criteria_version</td><td>Queue volume, retention denominator</td></tr>
+        <tr><td><code>review_started</code></td><td>Recruiter bắt đầu review</td><td>review_id, user_role, started_at, recommendation_available</td><td>Funnel, time-to-review</td></tr>
+        <tr><td><code>evidence_inspected</code></td><td>Recruiter mở/confirm evidence item</td><td>review_id, evidence_type, source_ref, inspected_at</td><td>Evidence inspected rate</td></tr>
+        <tr><td><code>review_completed</code></td><td>Đủ quality threshold và submit next action</td><td>review_id, action, reason_code, evidence_count, override_flag, completed_at</td><td>NSM, activation, engagement</td></tr>
+        <tr><td><code>appeal_or_override_recorded</code></td><td>Appeal/override được ghi nhận</td><td>review_id, type, reason_code, resolved_at, resolution</td><td>Counter-metrics, audit</td></tr>
+        <tr><td><code>fallback_used</code></td><td>Assistant unavailable/uncertain/paused</td><td>requisition_id, reason, fallback_started_at, completed_manually</td><td>Reliability, counter-metric</td></tr>
+      </tbody></table></div>
+      <div class="grid">
+        <div class="card green"><h3>Data quality rules</h3><ul><li>Idempotency key cho review_id.</li><li>Server timestamp; UTC + local display.</li><li>Join được recruiter–role–application nhưng không log CV text/raw sensitive content.</li><li>Version hóa criteria và recommendation.</li></ul></div>
+        <div class="card red"><h3>Privacy & safety boundary</h3><ul><li>Không gửi protected attributes vào event analytics.</li><li>Giới hạn access theo role; audit log append-only.</li><li>Hash/pseudonymize IDs trong reporting.</li><li>Xoá/retention theo policy đã được privacy review.</li></ul></div>
+      </div>
+    </div>
+    <div class="footer"><span>Events capture value, quality, context and safety</span><span>08</span></div>
+  </section>
+
+  <section class="slide">
+    <div class="content">
+      <div class="eyebrow">Decision · Instrumentation Gate</div>
+      <h2>Định nghĩa trước khi ship metric</h2>
+      <div class="grid three">
+        <div class="card blue"><div class="label">Metric owner</div><div class="big">Talent Product Owner</div><p>Chịu trách nhiệm định nghĩa, dashboard và quyết định trade-off.</p></div>
+        <div class="card green"><div class="label">Review cadence</div><div class="big">Hàng tháng</div><p>Và trước mọi thay đổi material về model, vendor, data, criteria, workflow, market hoặc target group.</p></div>
+        <div class="card red"><div class="label">Immediate trigger</div><div class="big">Pause & investigate</div><p>Auto-reject &gt; 0, human-review coverage &lt; 100%, recall gap &gt; 5pp, privacy incident hoặc appeal pattern lặp lại.</p></div>
+      </div>
+      <div class="callout"><strong>Release decision:</strong> Conditional-go cho pilot chỉ khi tracking acceptance test pass, manual fallback và appeal path được rehearsal, và năm release blockers của Day 22 được đóng bằng evidence có owner.</div>
+      <div class="table-wrap"><table><thead><tr><th>Acceptance check</th><th>Pass condition</th><th>Owner / evidence</th></tr></thead><tbody>
+        <tr><td>Core action event</td><td>Qualified review tạo đúng một record đầy đủ evidence + human action</td><td>Product + QA / event sample audit</td></tr>
+        <tr><td>Retention denominator</td><td>Window không có eligible queue được gắn “no demand”, không tính churn</td><td>Analytics / cohort query review</td></tr>
+        <tr><td>Counter-metric safety</td><td>Auto-reject = 0; adverse outcome có human record + appeal path</td><td>RAI/Privacy Board / release evidence</td></tr>
+        <tr><td>Fallback</td><td>Assistant pause không chặn manual queue và không tạo auto-reject</td><td>Talent Ops / rehearsal log</td></tr>
+      </tbody></table></div>
+      <div class="callout green"><strong>Chốt:</strong> Tối ưu “nhiều review chất lượng hơn trong đúng nhịp tuyển dụng”, không tối ưu số click hay tốc độ bằng mọi giá.</div>
+    </div>
+    <div class="footer"><span>Ship only when the measurement contract is testable</span><span>09</span></div>
+  </section>
+
+  <section class="slide">
+    <div class="content">
+      <div class="eyebrow">AI Support Log · Disclosure</div>
+      <h2>AI đã hỗ trợ phần nào?</h2>
+      <div class="table-wrap"><table><thead><tr><th>Thời điểm / công cụ</th><th>AI hỗ trợ</th><th>Human checkpoint trước khi nộp</th></tr></thead><tbody>
+        <tr><td>25/08/2026<br>Codex</td><td>Đọc context của dự án Day 22; gợi ý ứng viên core action và cách phân biệt UI action / system output.</td><td>Người học phải tự bảo vệ hoặc sửa core action; kiểm tra nó có thật sự gần core value không.</td></tr>
+        <tr><td>25/08/2026<br>Codex</td><td>Gợi ý cách diễn đạt natural cadence, retention 6 thành phần, metric stack, loop hypothesis và event names.</td><td>Người học xác nhận cadence theo nature của pipeline, chọn lại threshold/target bằng baseline thật và loại event không dùng được.</td></tr>
+        <tr><td>25/08/2026<br>Codex</td><td>Biên tập nội dung thành deck HTML responsive và kiểm tra cấu trúc file.</td><td>Review lại toàn bộ kết luận lõi, thay số liệu giả thuyết bằng baseline/target được team chấp nhận trước khi nộp.</td></tr>
+      </tbody></table></div>
+      <div class="callout amber"><strong>Disclosure:</strong> Đây là bản draft có AI hỗ trợ. Core action, natural cadence, metric hypothesis và target cuối cùng cần được Nguyễn Đào Nam Hải tự xác nhận/chỉnh sửa; không coi bản draft này là bằng chứng product data thực tế.</div>
+      <div class="grid three">
+        <div class="card green"><div class="label">Được dùng AI</div><div class="big">Brainstorm</div><p>Ứng viên, phản biện, tên event, cấu trúc trình bày.</p></div>
+        <div class="card amber"><div class="label">Cần tự quyết</div><div class="big">Nature & core value</div><p>Persona, core action, cadence, metric hypothesis.</p></div>
+        <div class="card red"><div class="label">Trước khi submit</div><div class="big">Human sign-off</div><p>Đối chiếu baseline, threshold, source of truth và coach defense.</p></div>
+      </div>
+    </div>
+    <div class="footer"><span>AI support disclosed · human owns the decisions</span><span>10</span></div>
+  </section>
+</main>
+</body>
+</html>
