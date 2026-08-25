@@ -41,6 +41,7 @@
     .table-wrap { margin-top:22px; overflow:auto; border:1px solid var(--line); border-radius:14px; background:#fff; }
     table { width:100%; border-collapse:collapse; min-width:700px; }
     th, td { padding:12px 14px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+    .compact th, .compact td { padding:8px 10px; font-size:13px; }
     th { background:#eef2f6; color:#44536a; font-size:12px; letter-spacing:.06em; text-transform:uppercase; }
     tr:last-child td { border-bottom:0; }
     .tag { display:inline-block; padding:3px 8px; border-radius:6px; font-size:12px; font-weight:800; }
@@ -95,15 +96,26 @@
 
   <section class="slide">
     <div class="content">
-      <div class="eyebrow">Phase 1 · Core Action Card</div>
+      <div class="eyebrow">01 — Core Action · Phase 1 · 15 phút</div>
       <h2>Core action gần core value nhất là gì?</h2>
       <div class="callout"><strong>Core action:</strong> Recruiter hoàn tất review một application dựa trên evidence job-relevant, xác nhận/điều chỉnh recommendation, và ghi nhận next action cùng reason code.</div>
-      <div class="grid three">
-        <div class="card green"><div class="label">Core value event</div><div class="big">application_review_completed</div><p>Review có đủ evidence trace, human decision/next action và lý do. Đây là bằng chứng recruiter đã nhận value.</p></div>
-        <div class="card blue"><div class="label">Không phải core action</div><div class="big">dashboard_opened</div><p>Chỉ là thao tác giao diện; mở dashboard không chứng minh application đã được review.</p></div>
-        <div class="card violet"><div class="label">Không phải core action</div><div class="big">evidence_extracted</div><p>Đây là output của hệ thống; value chỉ xảy ra khi recruiter dùng nó để review và ghi nhận hành động.</p></div>
+      <div class="table-wrap"><table class="compact"><thead><tr><th>Core Action Card</th><th>Câu trả lời</th></tr></thead><tbody>
+        <tr><td><strong>Target user</strong></td><td>Recruiter đang xử lý requisition active.</td></tr>
+        <tr><td><strong>Core job</strong></td><td>Review application nhất quán theo job criteria và quyết định next action có thể giải thích.</td></tr>
+        <tr><td><strong>Core action</strong></td><td>Hoàn tất evidence-grounded human review cho một application.</td></tr>
+        <tr><td><strong>Object</strong></td><td>Một application đủ điều kiện trong một requisition active.</td></tr>
+        <tr><td><strong>Preconditions</strong></td><td>Requisition active; application pass completeness/scope check; job criteria đã approved.</td></tr>
+        <tr><td><strong>Completion rule</strong></td><td>Evidence được inspect và confirm/override; next action + reason code được submit; không auto-reject.</td></tr>
+        <tr><td><strong>Core value</strong></td><td>Recruiter xử lý đúng application cần chú ý, nhanh hơn và vẫn giải thích được quyết định.</td></tr>
+        <tr><td><strong>Evidence of value</strong></td><td>Qualified review record, evidence trace, human review record và applicant appeal path.</td></tr>
+        <tr><td><strong>Candidate event</strong></td><td><code>application_review_completed</code></td></tr>
+      </tbody></table></div>
+      <div class="note" style="margin-top:14px"><strong>Phân biệt:</strong> <code>dashboard_opened</code> là UI action; <code>evidence_extracted</code> là system output; chỉ review hoàn tất mới chứng minh user tiến gần core value.</div>
+      <div class="grid three" style="margin-top:14px">
+        <div class="card green"><div class="label">Gần core value</div><div class="big">5/5</div><p>Review xong tạo next action có trách nhiệm.</p></div>
+        <div class="card blue"><div class="label">Có thể lặp lại · Có thể quan sát</div><div class="big">5/5 · 5/5</div><p>Mỗi application đủ điều kiện có completion rule rõ.</p></div>
+        <div class="card violet"><div class="label">Có ý nghĩa · Có thể tác động</div><div class="big">5/5 · 5/5</div><p>Team cải thiện evidence, criteria và workflow được.</p></div>
       </div>
-      <div class="note" style="margin-top:18px"><strong>Quality threshold của một action hợp lệ:</strong> application nằm trong scope; evidence được mở và xác nhận hoặc override; có next action; có reason code; không có auto-reject.</div>
       <div class="callout amber"><strong>Gate 1 — Pass:</strong> Nếu xoá AI ranking nhưng recruiter vẫn có thể review theo job criteria và ghi nhận decision, core action vẫn còn. Vì vậy metric đang đo value workflow, không đo mức độ dùng AI.</div>
     </div>
     <div class="footer"><span>Core action ≠ UI action ≠ system output</span><span>03</span></div>
