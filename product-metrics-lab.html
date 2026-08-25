@@ -188,31 +188,32 @@
 
   <section class="slide">
     <div class="content">
-      <div class="eyebrow">Phase 5 · Product Loop</div>
-      <h2>Loop là một giả thuyết có thể kiểm chứng</h2>
-      <div class="card blue"><h3>Chu kỳ 1 · User value loop</h3><p><strong>Application eligible → evidence + missing info → recruiter review có reason code → queue tiến triển + applicant có human record.</strong></p><p class="small">Metric hypothesis: evidence inspected rate tăng và time-to-first-review giảm thì qualified reviews/week tăng, trong khi recall gap và appeal rate không vượt guardrail.</p></div>
-      <div class="loopline">application_eligible <strong>→</strong> evidence_inspected <strong>→</strong> review_completed <strong>→</strong> queue tiến triển / human record</div>
-      <div class="card violet" style="margin-top:16px"><h3>Chu kỳ 2 · Product improvement loop</h3><p><strong>Override / missing-info / appeal → review pattern theo role/market → sửa criteria hoặc workflow → kiểm tra lại qualified review và counter-metrics.</strong></p><p class="small">Metric hypothesis: nếu pattern feedback được xử lý thành thay đổi có version, trace completeness và recruiter confidence tăng mà không làm recall gap hoặc appeal rate xấu đi.</p></div>
-      <div class="note"><strong>Loop boundary:</strong> feedback chỉ được dùng để cải thiện criteria/workflow sau review; không tự động biến recruiter decision thành nhãn để thay thế human review.</div>
-      <div class="callout amber"><strong>Gate 5 — Pass:</strong> Mỗi mũi tên đều có event/metric và có counter-metric kiểm tra side effect. Nếu chỉ có “AI → nhanh hơn” thì hypothesis chưa đủ.</div>
+      <div class="eyebrow">05 — Product Loop · Phase 4 · 15 phút</div>
+      <h2>Workflow loop: quay lại vì có việc thật</h2>
+      <div class="callout blue"><strong>Loại loop:</strong> workflow. <strong>Reason to return không cần notification:</strong> requisition còn active, application eligible mới vào queue hoặc SLA của application sắp đến hạn.</div>
+      <div class="card green"><h3>Chu kỳ 1 → Chu kỳ 2 · Natural trigger đến repeat value</h3><p><strong>Natural trigger:</strong> application eligible / SLA → <strong>Core action:</strong> recruiter hoàn tất qualified review → <strong>Immediate value:</strong> next action rõ, queue giảm → <strong>Saved state / investment:</strong> evidence trace, reason code, human review record và recruiter familiarity với criteria → <strong>Next natural trigger:</strong> application eligible tiếp theo / SLA mới → <strong>Core action tiếp theo:</strong> qualified review tiếp theo → <strong>Repeat value:</strong> workflow tiếp tục được xử lý đúng SLA.</p></div>
+      <div class="loopline">application_eligible → application_review_completed → queue tiến triển + saved review state → application_eligible tiếp theo</div>
+      <div class="card violet" style="margin-top:16px"><h3>Metric hypothesis</h3><p><strong>Nếu loop này hoạt động, metric qualified reviews per active recruiter–requisition–week sẽ tăng và queue-to-first-review SLA sẽ giảm trong 4 tuần pilot, vì mỗi review hoàn tất vừa giải phóng queue vừa lưu evidence/reason state cho lần xử lý tiếp theo.</strong></p></div>
+      <div class="callout amber"><strong>Gate 4 — Pass:</strong> Loop có ≥2 chu kỳ, có natural trigger → core action → immediate value → saved state → trigger tiếp theo; hypothesis trỏ về metric Phase 3 và không dựa vào streak/badge/notification.</div>
     </div>
     <div class="footer"><span>2 cycles: user value + product improvement</span><span>07</span></div>
   </section>
 
   <section class="slide">
     <div class="content">
-      <div class="eyebrow">Phase 6 · Tracking Spec</div>
-      <h2>Tracking tối thiểu để đo được, không thu thập quá mức</h2>
-      <div class="table-wrap"><table><thead><tr><th>Event</th><th>When</th><th>Required properties</th><th>Metric dùng</th></tr></thead><tbody>
-        <tr><td><code>requisition_activated</code></td><td>Role được mở để review</td><td>requisition_id, role_family, market, activated_at</td><td>Eligible unit, segment</td></tr>
-        <tr><td><code>recruiter_requisition_eligible</code></td><td>Recruiter có quyền review và queue đã có application eligible</td><td>recruiter_id, requisition_id, eligible_at, criteria_version</td><td>Activation start, cohort entry</td></tr>
-        <tr><td><code>application_eligible</code></td><td>Application pass completeness + scope check</td><td>application_id, requisition_id, eligible_at, queue_band, criteria_version</td><td>Queue volume, retention denominator</td></tr>
-        <tr><td><code>review_started</code></td><td>Recruiter bắt đầu review</td><td>review_id, user_role, started_at, recommendation_available</td><td>Funnel, time-to-review</td></tr>
-        <tr><td><code>evidence_inspected</code></td><td>Recruiter mở/confirm evidence item</td><td>review_id, evidence_type, source_ref, inspected_at</td><td>Evidence inspected rate</td></tr>
-        <tr><td><code>review_completed</code></td><td>Đủ quality threshold và submit next action</td><td>review_id, action, reason_code, evidence_count, override_flag, completed_at</td><td>NSM, activation, engagement</td></tr>
-        <tr><td><code>appeal_or_override_recorded</code></td><td>Appeal/override được ghi nhận</td><td>review_id, type, reason_code, resolved_at, resolution</td><td>Counter-metrics, audit</td></tr>
-        <tr><td><code>fallback_used</code></td><td>Assistant unavailable/uncertain/paused</td><td>requisition_id, reason, fallback_started_at, completed_manually</td><td>Reliability, counter-metric</td></tr>
+      <div class="eyebrow">06 — Tracking nhanh · Phase 4 · 15 phút</div>
+      <h2>Event đại diện điều đã xảy ra</h2>
+      <div class="table-wrap"><table class="compact"><thead><tr><th>Tên event</th><th>Ý nghĩa</th><th>Thời điểm ghi nhận</th><th>Metric sử dụng</th></tr></thead><tbody>
+        <tr><td><code>requisition_activated</code></td><td>Role đã mở để bắt đầu workflow review.</td><td>Khi owner activate role.</td><td>Activation denominator, segment.</td></tr>
+        <tr><td><code>recruiter_requisition_eligible</code></td><td>Recruiter có quyền và có queue eligible để nhận value.</td><td>Khi cả quyền review và eligible queue cùng sẵn sàng.</td><td>Activation start, cohort entry.</td></tr>
+        <tr><td><code>application_eligible</code></td><td>Application đã pass completeness/scope check và được đưa vào queue.</td><td>Khi eligibility state chuyển sang true.</td><td>Queue volume, SLA, retention denominator.</td></tr>
+        <tr><td><code>review_started</code></td><td>Recruiter thực sự bắt đầu đọc một application.</td><td>Khi review session bắt đầu, không phải khi mở dashboard.</td><td>Funnel, time-to-first-review.</td></tr>
+        <tr><td><code>evidence_inspected</code></td><td>Recruiter đã mở/confirm một evidence item.</td><td>Khi evidence item được render và recruiter xác nhận.</td><td>Evidence inspected rate.</td></tr>
+        <tr><td><code>review_completed</code></td><td>Qualified human review đã hoàn tất với next action + reason code.</td><td>Chỉ khi submit thành công và đủ quality threshold.</td><td>NSM, activation, engagement.</td></tr>
+        <tr><td><code>appeal_or_override_recorded</code></td><td>Override hoặc appeal đã được ghi nhận trong audit workflow.</td><td>Khi record được persist với resolution/reason.</td><td>Appeal rate, override rate, trace quality.</td></tr>
+        <tr><td><code>fallback_used</code></td><td>Workflow chuyển sang manual fallback vì assistant unavailable/uncertain/paused.</td><td>Khi fallback được kích hoạt và lý do được lưu.</td><td>Fallback rate, counter-metric.</td></tr>
       </tbody></table></div>
+      <div class="callout red"><strong>Acceptance criteria:</strong> (1) Với mỗi application/review, <code>review_completed</code> chỉ ghi khi hành vi thật sự hoàn tất — không bắn khi recruiter mới bấm nút. (2) Reload, retry hoặc autosave không tạo event trùng; dùng idempotency key theo <code>review_id</code> và state transition.</div>
       <div class="grid">
         <div class="card green"><h3>Data quality rules</h3><ul><li>Idempotency key cho review_id.</li><li>Server timestamp; UTC + local display.</li><li>Join được recruiter–role–application nhưng không log CV text/raw sensitive content.</li><li>Version hóa criteria và recommendation.</li></ul></div>
         <div class="card red"><h3>Privacy & safety boundary</h3><ul><li>Không gửi protected attributes vào event analytics.</li><li>Giới hạn access theo role; audit log append-only.</li><li>Hash/pseudonymize IDs trong reporting.</li><li>Xoá/retention theo policy đã được privacy review.</li></ul></div>
