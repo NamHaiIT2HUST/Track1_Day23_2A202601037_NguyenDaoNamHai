@@ -204,7 +204,6 @@
       <div class="eyebrow">06 — Tracking nhanh · Phase 4 · 15 phút</div>
       <h2>Event đại diện điều đã xảy ra</h2>
       <div class="table-wrap"><table class="compact"><thead><tr><th>Tên event</th><th>Ý nghĩa</th><th>Thời điểm ghi nhận</th><th>Metric sử dụng</th></tr></thead><tbody>
-        <tr><td><code>requisition_activated</code></td><td>Role đã mở để bắt đầu workflow review.</td><td>Khi owner activate role.</td><td>Activation denominator, segment.</td></tr>
         <tr><td><code>recruiter_requisition_eligible</code></td><td>Recruiter có quyền và có queue eligible để nhận value.</td><td>Khi cả quyền review và eligible queue cùng sẵn sàng.</td><td>Activation start, cohort entry.</td></tr>
         <tr><td><code>application_eligible</code></td><td>Application đã pass completeness/scope check và được đưa vào queue.</td><td>Khi eligibility state chuyển sang true.</td><td>Queue volume, SLA, retention denominator.</td></tr>
         <tr><td><code>review_started</code></td><td>Recruiter thực sự bắt đầu đọc một application.</td><td>Khi review session bắt đầu, không phải khi mở dashboard.</td><td>Funnel, time-to-first-review.</td></tr>
@@ -212,6 +211,7 @@
         <tr><td><code>review_completed</code></td><td>Qualified human review đã hoàn tất với next action + reason code.</td><td>Chỉ khi submit thành công và đủ quality threshold.</td><td>NSM, activation, engagement.</td></tr>
         <tr><td><code>appeal_or_override_recorded</code></td><td>Override hoặc appeal đã được ghi nhận trong audit workflow.</td><td>Khi record được persist với resolution/reason.</td><td>Appeal rate, override rate, trace quality.</td></tr>
         <tr><td><code>fallback_used</code></td><td>Workflow chuyển sang manual fallback vì assistant unavailable/uncertain/paused.</td><td>Khi fallback được kích hoạt và lý do được lưu.</td><td>Fallback rate, counter-metric.</td></tr>
+        <tr><td><code>safety_monitoring_completed</code></td><td>Release/production monitoring đã tính auto-reject, human coverage và subgroup recall gap.</td><td>Khi mỗi kỳ monitoring ghi nhận snapshot có denominator và segment.</td><td>Counter-metrics: auto-reject, coverage, recall gap.</td></tr>
       </tbody></table></div>
       <div class="callout red"><strong>Acceptance criteria:</strong> (1) Với mỗi application/review, <code>review_completed</code> chỉ ghi khi hành vi thật sự hoàn tất — không bắn khi recruiter mới bấm nút. (2) Reload, retry hoặc autosave không tạo event trùng; dùng idempotency key theo <code>review_id</code> và state transition.</div>
       <div class="grid">
@@ -245,6 +245,31 @@
 
   <section class="slide">
     <div class="content">
+      <div class="eyebrow">07 — Tự soi lỗi & nộp · Phase 5 · 10 phút</div>
+      <h2>Checklist trước khi nộp</h2>
+      <div class="table-wrap"><table class="compact"><thead><tr><th>Câu tự soi</th><th>Kết quả</th><th>Bằng chứng trong bài</th></tr></thead><tbody>
+        <tr><td>Core action không phải UI action/output?</td><td><span class="tag good">Pass</span></td><td>Qualified human review; dashboard_opened và evidence extraction bị loại.</td></tr>
+        <tr><td>Activation không phải onboarding/login?</td><td><span class="tag good">Pass</span></td><td>Start = recruiter_requisition_eligible; activation = first application_review_completed.</td></tr>
+        <tr><td>Frequency không cao hơn nhu cầu thật?</td><td><span class="tag good">Pass*</span></td><td>Đo theo application/SLA; ≥20/week chỉ là pilot target cần baseline, không phải natural cadence.</td></tr>
+        <tr><td>Loop có reason to return ngoài notification?</td><td><span class="tag good">Pass</span></td><td>Application eligible mới, queue active và SLA tạo trigger thật.</td></tr>
+        <tr><td>Retention không dùng một window cho mọi cadence?</td><td><span class="tag good">Pass</span></td><td>SLA theo application; retention theo 7-day window; tách no-demand khỏi churn.</td></tr>
+        <tr><td>Mọi event đều map về metric?</td><td><span class="tag good">Pass</span></td><td>8 event đều có cột Metric sử dụng; safety_monitoring_completed map counter.</td></tr>
+        <tr><td>Metric nào cũng có event để tính?</td><td><span class="tag good">Pass</span></td><td>Coverage map bên dưới; recall gap/auto-reject lấy từ monitoring snapshot.</td></tr>
+      </tbody></table></div>
+      <div class="table-wrap"><table class="compact"><thead><tr><th>Metric layer</th><th>Event source</th></tr></thead><tbody>
+        <tr><td>NSM</td><td><code>review_completed</code></td></tr>
+        <tr><td>Activation</td><td><code>recruiter_requisition_eligible</code> + <code>review_completed</code></td></tr>
+        <tr><td>Engagement / leading</td><td><code>review_completed</code>, <code>evidence_inspected</code>, <code>review_started</code></td></tr>
+        <tr><td>Counter / safety</td><td><code>safety_monitoring_completed</code>, <code>appeal_or_override_recorded</code>, <code>fallback_used</code></td></tr>
+      </tbody></table></div>
+      <div class="callout amber"><strong>Revision rationale:</strong> Giữ cửa sổ 7 ngày vì đó là window phân tích phù hợp workflow tuyển dụng, không phải nhịp notification. Thêm <code>safety_monitoring_completed</code> để auto-reject và subgroup recall gap có nguồn đo; target ≥20/week vẫn provisional cho tới khi có baseline pilot.</div>
+      <div class="callout green"><strong>Gate 5 — Pass:</strong> Đã đối chiếu đủ 7 câu; không còn event hoặc metric bị “mồ côi”. Dấu * là lựa chọn được giữ có điều kiện và đã ghi rõ lý do cần baseline.</div>
+    </div>
+    <div class="footer"><span>Seven checks · one revision rationale</span><span>10</span></div>
+  </section>
+
+  <section class="slide">
+    <div class="content">
       <div class="eyebrow">AI Support Log · Disclosure</div>
       <h2>AI đã hỗ trợ phần nào?</h2>
       <div class="table-wrap"><table><thead><tr><th>Thời điểm / công cụ</th><th>AI hỗ trợ</th><th>Human checkpoint trước khi nộp</th></tr></thead><tbody>
@@ -259,7 +284,7 @@
         <div class="card red"><div class="label">Trước khi submit</div><div class="big">Human sign-off</div><p>Đối chiếu baseline, threshold, source of truth và coach defense.</p></div>
       </div>
     </div>
-    <div class="footer"><span>AI support disclosed · human owns the decisions</span><span>10</span></div>
+    <div class="footer"><span>AI support disclosed · human owns the decisions</span><span>11</span></div>
   </section>
 </main>
 </body>
