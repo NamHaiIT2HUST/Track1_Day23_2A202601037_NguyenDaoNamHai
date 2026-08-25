@@ -144,36 +144,44 @@
 
   <section class="slide">
     <div class="content">
-      <div class="eyebrow">Phase 3 · Metric Stack</div>
-      <h2>Một bộ metric để tối ưu core action</h2>
-      <div class="formula">North Star = số application review hợp lệ / active recruiter–requisition–week</div>
-      <div class="table-wrap"><table><thead><tr><th>Tầng đo</th><th>Metric & định nghĩa</th><th>Target pilot</th><th>Vai trò</th></tr></thead><tbody>
-        <tr><td><span class="tag good">North Star</span></td><td><strong>Qualified reviews per recruiter-role-week</strong><br>Review đạt quality threshold, không auto-reject.</td><td>≥ 20 / active recruiter-role-week<br><span class="small">baseline 2 tuần đầu</span></td><td>Đo value lặp lại ở workflow.</td></tr>
-        <tr><td><span class="tag good">Activation</span></td><td><strong>First qualified review within 7 days</strong><br>Recruiter mới hoàn tất ≥1 review hợp lệ sau setup.</td><td>≥ 70% recruiter đủ điều kiện</td><td>Đo lần đầu nhận value.</td></tr>
-        <tr><td><span class="tag good">Engagement</span></td><td><strong>Weekly qualified-review frequency</strong><br>Số review hợp lệ trung vị trên recruiter-role active.</td><td>≥ 3 / week; p75 không vượt 2× median</td><td>Đo depth mà không khuyến khích click rác.</td></tr>
-        <tr><td><span class="tag watch">Leading</span></td><td>Evidence inspected rate; missing-info flag rate; override-with-reason rate; queue-to-first-review SLA.</td><td>≥ 90% / ≥ 20% / 100% / ≤ 2 business days</td><td>Cho biết loop đang khỏe trước khi outcome trễ.</td></tr>
-        <tr><td><span class="tag stop">Counter</span></td><td>Auto-rejection count; human-review coverage; subgroup qualified-applicant recall gap; appeal rate; evidence trace completeness.</td><td>0 / 100% / ≤ 5pp / monitor / 100%</td><td>Chặn việc tăng tốc bằng cách làm xấu trải nghiệm hoặc fairness.</td></tr>
+      <div class="eyebrow">03 — Metric System · Phase 3 · 25 phút</div>
+      <h2>Metric phải đo value, không đo độ ồn</h2>
+      <div class="formula">NSM = unit of value + quality threshold + frequency</div>
+      <div class="table-wrap"><table class="compact"><thead><tr><th>Activation contract</th><th>Định nghĩa</th></tr></thead><tbody>
+        <tr><td><strong>Start event</strong></td><td><code>recruiter_requisition_eligible</code>: recruiter có quyền review requisition active và đã có application eligible.</td></tr>
+        <tr><td><strong>Activation event</strong></td><td><code>application_review_completed</code>: qualified core action đầu tiên, đủ evidence trace + human next action + reason code.</td></tr>
+        <tr><td><strong>Time window</strong></td><td>Trong 7 ngày kể từ start event; active chỉ nghĩa là có dùng trong window, không đồng nghĩa đã activated.</td></tr>
       </tbody></table></div>
-      <div class="callout red"><strong>Gate 3 — Pass:</strong> NSM chỉ tăng khi review vừa hoàn tất vừa đủ evidence + human record. Tăng volume bằng auto-reject hoặc review thiếu trace không được tính là thành công.</div>
+      <div class="table-wrap"><table class="compact"><thead><tr><th>Tầng đo</th><th>Metric definition</th><th>Target/role</th></tr></thead><tbody>
+        <tr><td><span class="tag good">North Star</span></td><td><strong>Qualified reviews per active recruiter–requisition–week</strong>: mỗi review đủ threshold, không auto-reject.</td><td>≥ 20; đo value lặp lại.</td></tr>
+        <tr><td><span class="tag good">Engagement</span></td><td><strong>Frequency + depth</strong>: median qualified reviews/week + tỷ lệ review có evidence-grounded human decision.</td><td>≥ 3/week và ≥ 90%; tránh đếm click.</td></tr>
+        <tr><td><span class="tag watch">Leading ≤ 3</span></td><td>1) Evidence inspected rate — evidence là bước trước completion. 2) Review completion rate — cho biết assist đi tới value. 3) Queue-to-first-review SLA — giải quyết demand khiến workflow có lý do lặp lại.</td><td>≥ 90% / ≥ 80% / ≤ 2 business days.</td></tr>
+        <tr><td><span class="tag stop">Counter</span></td><td>Auto-rejection count = 0; human-review coverage = 100%; subgroup qualified-applicant recall gap ≤ 5pp; evidence trace completeness = 100%.</td><td>Không trade-off guardrail để tăng NSM.</td></tr>
+      </tbody></table></div>
+      <div class="callout red"><strong>Gate 3 — Pass:</strong> Activation có start/activation event + time window; NSM có unit/value threshold/frequency; engagement chỉ dùng 2 góc; leading indicators không quá 3 và có lý do; có counter-metric.</div>
     </div>
     <div class="footer"><span>Value metric + leading indicators + guardrails</span><span>05</span></div>
   </section>
 
   <section class="slide">
     <div class="content">
-      <div class="eyebrow">Phase 4 · Retention Card</div>
+      <div class="eyebrow">04 — Retention Definition · Phase 3 · 25 phút</div>
       <h2>Retention khớp với nhịp tuyển dụng</h2>
-      <div class="callout violet"><strong>Weekly retained recruiter-role:</strong> một recruiter được tính retained nếu quay lại và hoàn tất ít nhất <strong>3 qualified reviews</strong> trong mỗi cửa sổ 7 ngày tiếp theo, khi requisition vẫn active và có queue eligible.</div>
-      <div class="table-wrap"><table><thead><tr><th>6 thành phần</th><th>Định nghĩa đã chốt</th></tr></thead><tbody>
+      <div class="callout violet"><strong>Active ≠ activated:</strong> active = có ít nhất một qualified review trong window; activated = first qualified review xảy ra trong 7 ngày từ start event và là mốc nhận value đầu tiên.</div>
+      <div class="table-wrap"><table class="compact"><thead><tr><th>6 thành phần</th><th>Định nghĩa đã chốt</th></tr></thead><tbody>
         <tr><td><strong>Unit</strong></td><td>Recruiter × requisition active</td></tr>
-        <tr><td><strong>Cohort entry</strong></td><td>Recruiter hoàn tất onboarding và có quyền truy cập một requisition có application eligible</td></tr>
+        <tr><td><strong>Cohort entry</strong></td><td><code>recruiter_requisition_eligible</code>: recruiter hoàn tất onboarding, có quyền truy cập requisition và có application eligible.</td></tr>
         <tr><td><strong>Return event</strong></td><td><code>application_review_completed</code> đạt quality threshold</td></tr>
-        <tr><td><strong>Window</strong></td><td>7 ngày lịch liên tiếp, báo cáo theo business-week; bỏ qua window không có queue eligible</td></tr>
+        <tr><td><strong>Window</strong></td><td>7 ngày lịch liên tiếp, báo cáo W1/W2/W4; bỏ qua window không có queue eligible.</td></tr>
         <tr><td><strong>Threshold</strong></td><td>≥ 3 qualified reviews / window</td></tr>
         <tr><td><strong>Segment</strong></td><td>Role family, market (VN/EU), recruiter tenure, queue volume band, AI recommendation available/unavailable</td></tr>
       </tbody></table></div>
-      <p class="small">Báo cáo thêm cohort retention W1/W2/W4 và tách “no eligible queue” khỏi “không quay lại”. Không dùng login, dashboard open hoặc notification click làm return event.</p>
-      <div class="callout amber"><strong>Gate 4 — Pass:</strong> Một tuần không có application eligible không làm recruiter bị tính churn. Đây là cách tránh biến thiếu demand thành lỗi retention.</div>
+      <div class="grid three" style="margin-top:16px">
+        <div class="card blue"><div class="label">Mốc 1 · Natural cycle</div><p>Theo từng application/SLA trong business day; không dùng login hoặc notification click.</p></div>
+        <div class="card green"><div class="label">Mốc 2 · Cohort đúng segment</div><p>So W1/W2/W4 giữa role family, market, tenure và queue volume band.</p></div>
+        <div class="card amber"><div class="label">Mốc 3 · Benchmark category</div><p>So với baseline của B2B recruiting workflow pilot; chưa dùng benchmark consumer D7.</p></div>
+      </div>
+      <div class="callout amber"><strong>Gate 3 — Pass:</strong> Retention đủ 6 thành phần, khớp cadence Phase 2 và tách “no eligible queue” khỏi “không quay lại”. Một tuần thiếu demand không bị tính là churn.</div>
     </div>
     <div class="footer"><span>Retention = unit · entry · return · window · threshold · segment</span><span>06</span></div>
   </section>
@@ -197,6 +205,7 @@
       <h2>Tracking tối thiểu để đo được, không thu thập quá mức</h2>
       <div class="table-wrap"><table><thead><tr><th>Event</th><th>When</th><th>Required properties</th><th>Metric dùng</th></tr></thead><tbody>
         <tr><td><code>requisition_activated</code></td><td>Role được mở để review</td><td>requisition_id, role_family, market, activated_at</td><td>Eligible unit, segment</td></tr>
+        <tr><td><code>recruiter_requisition_eligible</code></td><td>Recruiter có quyền review và queue đã có application eligible</td><td>recruiter_id, requisition_id, eligible_at, criteria_version</td><td>Activation start, cohort entry</td></tr>
         <tr><td><code>application_eligible</code></td><td>Application pass completeness + scope check</td><td>application_id, requisition_id, eligible_at, queue_band, criteria_version</td><td>Queue volume, retention denominator</td></tr>
         <tr><td><code>review_started</code></td><td>Recruiter bắt đầu review</td><td>review_id, user_role, started_at, recommendation_available</td><td>Funnel, time-to-review</td></tr>
         <tr><td><code>evidence_inspected</code></td><td>Recruiter mở/confirm evidence item</td><td>review_id, evidence_type, source_ref, inspected_at</td><td>Evidence inspected rate</td></tr>
