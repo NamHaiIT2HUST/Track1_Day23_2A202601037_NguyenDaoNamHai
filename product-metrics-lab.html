@@ -270,19 +270,14 @@
 
   <section class="slide">
     <div class="content">
-      <div class="eyebrow">AI Support Log · Disclosure</div>
-      <h2>AI đã hỗ trợ phần nào?</h2>
-      <div class="table-wrap"><table><thead><tr><th>Thời điểm / công cụ</th><th>AI hỗ trợ</th><th>Human checkpoint trước khi nộp</th></tr></thead><tbody>
-        <tr><td>25/08/2026<br>Codex</td><td>Đọc context của dự án Day 22; gợi ý ứng viên core action và cách phân biệt UI action / system output.</td><td>Người học phải tự bảo vệ hoặc sửa core action; kiểm tra nó có thật sự gần core value không.</td></tr>
-        <tr><td>25/08/2026<br>Codex</td><td>Gợi ý cách diễn đạt natural cadence, retention 6 thành phần, metric stack, loop hypothesis và event names.</td><td>Người học xác nhận cadence theo nature của pipeline, chọn lại threshold/target bằng baseline thật và loại event không dùng được.</td></tr>
-        <tr><td>25/08/2026<br>Codex</td><td>Biên tập nội dung thành deck HTML responsive và kiểm tra cấu trúc file.</td><td>Review lại toàn bộ kết luận lõi, thay số liệu giả thuyết bằng baseline/target được team chấp nhận trước khi nộp.</td></tr>
+      <div class="eyebrow">09 — AI Support Log · Disclosure</div>
+      <h2>AI đã hỗ trợ, sai và được chỉnh thế nào?</h2>
+      <div class="table-wrap"><table class="compact"><thead><tr><th>Câu hỏi bắt buộc</th><th>Ghi nhận của tôi</th></tr></thead><tbody>
+        <tr><td><strong>AI đã giúp tôi ở đâu?</strong></td><td>Codex brainstorm ứng viên core action, phản biện UI action/system output, gợi ý event names và acceptance criteria, giúp cấu trúc deck HTML, rồi kiểm tra HTML parse và Gate 1–5.</td></tr>
+        <tr><td><strong>AI sai, hời hợt hoặc đề xuất metric sai nature ở đâu?</strong></td><td>Bản nháp đầu dễ biến 7 ngày thành “natural cadence”, dùng target ≥20/week và ≥3/week khi chưa có baseline, và loop ban đầu chưa thể hiện rõ hai chu kỳ. Các con số đó không phải benchmark thực tế.</td></tr>
+        <tr><td><strong>Tôi đã tự sửa hoặc quyết định lại điều gì?</strong></td><td>Tôi chốt loop là workflow/event-response; tách trigger application/SLA khỏi window retention 7 ngày; giữ target ở trạng thái provisional; thêm safety_monitoring_completed, metric–event coverage và acceptance criteria chống event sớm/trùng.</td></tr>
       </tbody></table></div>
-      <div class="callout amber"><strong>Disclosure:</strong> Đây là bản draft có AI hỗ trợ. Core action, natural cadence, metric hypothesis và target cuối cùng cần được Nguyễn Đào Nam Hải tự xác nhận/chỉnh sửa; không coi bản draft này là bằng chứng product data thực tế.</div>
-      <div class="grid three">
-        <div class="card green"><div class="label">Được dùng AI</div><div class="big">Brainstorm</div><p>Ứng viên, phản biện, tên event, cấu trúc trình bày.</p></div>
-        <div class="card amber"><div class="label">Cần tự quyết</div><div class="big">Nature & core value</div><p>Persona, core action, cadence, metric hypothesis.</p></div>
-        <div class="card red"><div class="label">Trước khi submit</div><div class="big">Human sign-off</div><p>Đối chiếu baseline, threshold, source of truth và coach defense.</p></div>
-      </div>
+      <div class="callout amber"><strong>Disclosure:</strong> AI chỉ là công cụ brainstorm, phản biện và biên tập. Core action, cadence, metric hypothesis, rationale và reflection cuối cùng phải do người học tự bảo vệ; target metric phải được thay bằng baseline/nguồn được team chấp nhận trước khi nộp.</div>
     </div>
     <div class="footer"><span>AI support disclosed · human owns the decisions</span><span>11</span></div>
   </section>
